@@ -1,0 +1,109 @@
+{
+  "format": "http-custom legacy (32-slot)",
+  "protections": {},
+  "metadata": {
+    "outer_b": "57",
+    "outer_fields": {
+      "yz": "false",
+      "wx": "false",
+      "vw": "645",
+      "aa": "false",
+      "cb": "false",
+      "sr": "false",
+      "ts": "true",
+      "ut": "false",
+      "wv": "64",
+      "xw": "true",
+      "yx": "1",
+      "zy": "1"
+    },
+    "dynamic_nonce_hex": "dbdbdbdbdbdbdbdb",
+    "nested_decoding": "Best-effort; some credential/protocol slot meanings are not fully verified."
+  },
+  "config": {
+    "payload": "302fe48d31a80b905c19af9d4edfe9c3",
+    "proxy": "",
+    "lockAllConfig": "true",
+    "blockedByRoot": "false",
+    "expiryTime": "lifeTime",
+    "noteEnabled": "true",
+    "notes": "<center>\n<b><font color=\"#FFD700\">╔══════════════╗</font></b><br />\n<b><font color=\"#00FFFF\" size=\"4\">⚡ CONFIGURATION ⚡</font></b><br />\n<b><font color=\"#FFD700\">╚══════════════╝</font></b><br />\n<b><font color=\"#FF69B4\">▰▰▰▰▰▰▰▰▰▰▰▰</font></b><br />\n<b><font color=\"#1E90FF\">◈ BY :</font> <font color=\"#FFA500\">MAHMUDUL</font></b><br />\n<b><font color=\"#32CD32\">📦 ROBI AIRTEL RYZE Others All Package</font></b><br />\n<b><font color=\"#32CD32\">🖥️ SERVER :</font> <font color=\"#00E5FF\">Singapore</font></b><br />\n<b><font color=\"#FF4500\">✈️ TIPS :</font> <font color=\"#FF00FF\">কানেক্ট না হলে এরোপ্লেন মোড অন/অফ করুন</font></b><br />\n<b><font color=\"#FF69B4\">▰▰▰▰▰▰▰▰▰▰▰▰</font></b><br />\n<b><font color=\"#00E5FF\">📢 CHANNEL :</font> <a href=\"https://t.me/fastprozone\"><font color=\"#00FF66\">[ JOIN ]</font></a></b><br />\n<b><font color=\"#FFD700\">🤖 BOT :</font> <a href=\"https://t.me/netbypassfile_bot?start=_tgr_Jg4Fp801NDE1\"><font color=\"#00FF66\">[ START ]</font></a></b><br />\n<b><font color=\"#FF69B4\">▰▰▰▰▰▰▰▰▰▰▰▰</font></b><br />\n<b><font color=\"#FF1493\">❤️</font> <font color=\"red\">BY</font> <font color=\"#00FF66\">MAHMUDUL VAI</font> <font color=\"#FF1493\">❤️</font></b>\n</center>",
+    "sshField": "in1.vpnjantit.com:2086@o1dju4-vpnjantit.com:7uganj",
+    "mobileDataAndLockProvider": "false",
+    "unlockUserAndPass": "false",
+    "ovpnConfig": "302fe48d31a80b905c19af9d4edfe9c3",
+    "ovpnUserAndPass": ":",
+    "sni": "302fe48d31a80b905c19af9d4edfe9c3",
+    "unlockUserAndPass2": "true",
+    "unknown14": "",
+    "blockedByHwid": "false",
+    "cloudconfig": "false",
+    "psiphon": "",
+    "name": "Mahmud Vai",
+    "blockArea": "false",
+    "connectionMode": "0",
+    "blockedByPassword": "false",
+    "extraSniffer": "false",
+    "v2rayEnabled": "false",
+    "v2rayConfig": "302fe48d31a80b905c19af9d4edfe9c3",
+    "version": "645",
+    "slowdnsEnabled": "true",
+    "slowdnsServer": "ns-in1.vpnjantit.com",
+    "slowdnsPublickey": "641a57f89bb4210b04f2ed2b70f06202ef2af511db39248bec65adeb309e833f",
+    "dnsResolver": "8.8.8.8"
+  },
+  "raw_slots": [
+    "302fe48d31a80b905c19af9d4edfe9c3",
+    "",
+    "true",
+    "false",
+    "lifeTime",
+    "true",
+    "<center>\n<b><font color=\"#FFD700\">╔══════════════╗</font></b><br />\n<b><font color=\"#00FFFF\" size=\"4\">⚡ CONFIGURATION ⚡</font></b><br />\n<b><font color=\"#FFD700\">╚══════════════╝</font></b><br />\n<b><font color=\"#FF69B4\">▰▰▰▰▰▰▰▰▰▰▰▰</font></b><br />\n<b><font color=\"#1E90FF\">◈ BY :</font> <font color=\"#FFA500\">MAHMUDUL</font></b><br />\n<b><font color=\"#32CD32\">📦 ROBI AIRTEL RYZE Others All Package</font></b><br />\n<b><font color=\"#32CD32\">🖥️ SERVER :</font> <font color=\"#00E5FF\">Singapore</font></b><br />\n<b><font color=\"#FF4500\">✈️ TIPS :</font> <font color=\"#FF00FF\">কানেক্ট না হলে এরোপ্লেন মোড অন/অফ করুন</font></b><br />\n<b><font color=\"#FF69B4\">▰▰▰▰▰▰▰▰▰▰▰▰</font></b><br />\n<b><font color=\"#00E5FF\">📢 CHANNEL :</font> <a href=\"https://t.me/fastprozone\"><font color=\"#00FF66\">[ JOIN ]</font></a></b><br />\n<b><font color=\"#FFD700\">🤖 BOT :</font> <a href=\"https://t.me/netbypassfile_bot?start=_tgr_Jg4Fp801NDE1\"><font color=\"#00FF66\">[ START ]</font></a></b><br />\n<b><font color=\"#FF69B4\">▰▰▰▰▰▰▰▰▰▰▰▰</font></b><br />\n<b><font color=\"#FF1493\">❤️</font> <font color=\"red\">BY</font> <font color=\"#00FF66\">MAHMUDUL VAI</font> <font color=\"#FF1493\">❤️</font></b>\n</center>",
+    "a79a7e856aeea1bd752c09cb6d50f67ea6c7f8f66c6794ba1c2c344f60b1068cebe2201bd4b78c0f2f35d95a108d5c557510d283f309974cc9d369ffe72a6db60944ea0345b7d7e689d54e45151e4b4287353922bd3a79462ffa17a94c13ac7794c8b5327008610153d173ecf3a9e7656e8f9175cbe2bf7e96a0b0445fa142dd15df821c339720fb115a700ca247ba5035925430cb5465441f5f021a32ddf26371fa2812ef83959ab28e4b580a63a4306eebc9464efa11496f185d42aa23f87018e4c34bb7d7ecbc273ae652053f9911ee6f9974dab04d9d8642d19d0227282bead348b80ab8efb0cab2bcae6d5b28acac86e75af4251ed7853b594aefd43cccd8d4a8636268ebff162a52abacfd8d329b22a3a9a80577663e1d02e2ab6bc67e56e3c3c0cf25965c84dad6a814df93b4e83b048dbaaf350bb7d0f292744e8f1ed92df8548e3c4faa7771ef42b332da11857329713317dddfaf84013a43b8e9cea025b44d0529a49e102210ed40f1546adb3be6040a749ed0408dc3c12d6a9ae60a20d105c0f2db3030d7852546725ec7ee8f9b7c8b079bda8618b1fa4f352ac4e025f763ecadd9fbe56e379a153e9a5c8ff7e696a01fe41ab2fa9f4a71ea231eba8844a9ff9ceb49b07f720dfc2494279cbcd13d4c811cc91b591eb491b77833cf13e894986cc70ccd1b82c4f1bef355efbabc3b1932e1dc60ec6b0d39f3725b25d3418efb65fe30c18ea038129918afebb589a2bfb66cafe2b954e4053a6d81a8c36229b5039e721673a62cbc16056114e367d600392871a3d3690ff0a8940540145fd521736f10bb7278b1d8143113f8483432d744b35e7f7765e8aca16b6362ce37aa6cc446ac7650d821b39bd95210ee55ffbfa5c0c03837fef8cedde9895810d1b164fe95b0553cce1e1535293cdd4bb399d509bfd38d420f4d2d2181f9e37d9df7e72e813dc0e072ef8235e7cdb2c1f6b3c431b02b5d46085047326b7ce75d0d4e779c7e8c",
+    "false",
+    "false",
+    "302fe48d31a80b905c19af9d4edfe9c3",
+    "bea17e9e2ce9aeabfad76bab91e3cd114fc992baa40406a4",
+    "302fe48d31a80b905c19af9d4edfe9c3",
+    "true",
+    "",
+    "false",
+    "false",
+    "",
+    "Mahmud Vai",
+    "false",
+    "0",
+    "false",
+    "302fe48d31a80b905c19af9d4edfe9c3",
+    "false",
+    "88a05e8772eac3e5703e0cd26c6e6f23de72fb09f7ee5a43283d1681f19d88a05e8772eac3e5703e0cd26c6e6f23de72fb09f7ee5a43283d1681f19d",
+    "false",
+    "302fe48d31a80b905c19af9d4edfe9c3",
+    "645",
+    "true",
+    "bda0038275afbde069200edc6c47ac5fbac0c3e94c57f43df4563838f5a9eabe1ad4a7f4",
+    "e5e71f8a2ea9f5ae202c06893002f549a497cab6704df6e94c52644c63f666d5e0c8633599edf250641abe5315cf0d7a3b079e86fa589b7f8fac31feaa7612e6f328013b145420f1c9930146316a878c",
+    "ebfd16c523b0ab98f9c49071be108f4f43c4c824563e81"
+  ],
+  "unresolved": {
+    "slots": {
+      "14": {
+        "name": "unknown14",
+        "raw": "",
+        "status": "meaning not resolved"
+      },
+      "22": {
+        "name": "unknown22",
+        "raw": "302fe48d31a80b905c19af9d4edfe9c3",
+        "status": "meaning not resolved"
+      },
+      "24": {
+        "name": "unknown24",
+        "raw": "88a05e8772eac3e5703e0cd26c6e6f23de72fb09f7ee5a43283d1681f19d88a05e8772eac3e5703e0cd26c6e6f23de72fb09f7ee5a43283d1681f19d",
+        "status": "meaning not resolved"
+      }
+    },
+    "credential_and_protocol_semantics": "Some nested decoding is provisional."
+  }
+}
