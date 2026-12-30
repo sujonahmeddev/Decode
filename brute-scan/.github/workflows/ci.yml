@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: tests (${{ matrix.os }} / py${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Unit + integration tests
+        run: python -m pytest tests -q
+        env:
+          PYTHONPATH: src
+
+      - name: End-to-end self-test (fixture server)
+        run: python tests/self_test.py
+        env:
+          PYTHONPATH: src
+
+      - name: CLI smoke checks
+        run: |
+          brute-scan --version
+          brute-scan --help
+          brute-scan --discover --url http://127.0.0.1:1/nope --timeout 1 --output-dir /tmp/recon || true
+          test -f /tmp/recon/recon.json
