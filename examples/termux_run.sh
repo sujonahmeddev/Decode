@@ -5,7 +5,8 @@
 #   bash examples/termux_run.sh
 set -euo pipefail
 
-URL="${1:-https://www.777jaya.app/m/home}"
+URL="${1:?usage: $0 <authorized-target-url>}"
+# No default target ships with the tool; pass a page you are authorized to test.
 
 # Keep the CPU awake while the scan runs (Android sleeps aggressively).
 if command -v termux-wake-lock >/dev/null 2>&1; then

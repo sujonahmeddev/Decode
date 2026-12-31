@@ -3,7 +3,8 @@
 # Replace the URL with the authorized target of your assessment.
 set -euo pipefail
 
-URL="${1:-https://www.777jaya.app/m/home}"
+URL="${1:?usage: $0 <authorized-target-url>}"
+# No default target ships with the tool; pass a page you are authorized to test.
 
 echo "== 1. discovery preview (no requests sent) =="
 brute-scan --url "$URL" --dry-run

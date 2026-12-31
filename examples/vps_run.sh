@@ -4,7 +4,8 @@
 #   tmux new -s scan && bash examples/vps_run.sh
 set -euo pipefail
 
-URL="${1:-https://www.777jaya.app/m/home}"
+URL="${1:?usage: $0 <authorized-target-url>}"
+# No default target ships with the tool; pass a page you are authorized to test.
 OUT="./assessment-$(date +%Y%m%d-%H%M%S)"
 
 echo "Starting long run -> $OUT"
