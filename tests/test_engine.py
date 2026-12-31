@@ -101,7 +101,19 @@ def test_auto_discovery_finds_form_endpoint(tmp_path):
         httpd.server_close()
 
 
+LEGACY_VALID = {
+    ("admin", "Password123"), ("test", "Test123!"), ("operator", "Op3rator!"),
+    ("guest", "Guest@2024"), ("manager", "LetMeIn2024"),
+}
+
+
 def test_detects_all_five_valid_creds_and_zero_false_positives(server, tmp_path):
+    """The 5 legacy pairs in _write_lists() are all found; nothing else is.
+
+    The fixture now holds 120 accounts, but this run only tries the 5
+    legacy pairs (wordlists are verbatim), so exactly those 5 must be
+    reported and every one must be a genuine fixture account.
+    """
     port, state = server
     uf, pf = _write_lists(tmp_path)
     cfg = _cfg(port, tmp_path, users_file=str(uf), passes_file=str(pf),
@@ -112,10 +124,9 @@ def test_detects_all_five_valid_creds_and_zero_false_positives(server, tmp_path)
 
     found = _read_rows(tmp_path / "out" / "found_credentials.csv")
     found_pairs = {(r["user"], r["password"]) for r in found}
-    expected = {(u, p) for (u, p) in VALID_CREDENTIALS}
-    assert found_pairs == expected, f"found={found_pairs} expected={expected}"
+    assert found_pairs == LEGACY_VALID, f"found={found_pairs}"
 
-    # Every found row must truly be a valid pair.
+    # Every found row must truly be a valid pair in the fixture.
     for r in found:
         assert (r["user"], r["password"]) in VALID_CREDENTIALS
         assert r["verdict"] == "SUCCESS"
@@ -332,3 +343,31 @@ def test_rich_reporter_renders_and_stops_without_crash():
         assert frame is not None
     finally:
         rep.stop(st)  # must not raise AttributeError
+
+
+def test_fixture_120_account_recall_meets_target(tmp_path):
+    """Phase 2 acceptance: --max-tries 5000 finds >= 100 of the 120 fixture accounts.
+
+    The 120 accounts are hard-coded in tests/fixture_server.py and
+    documented in tests/FIXTURE_ACCOUNTS.md. The generator's priority
+    rings put 121 usernames x 41 top passwords (4,961 combos) first,
+    which covers 115 of the 120 accounts inside a 5,000-try run.
+    """
+    from fixture_server import start_server_in_thread
+    httpd, state, port = start_server_in_thread(0)
+    try:
+        cfg = _cfg(port, tmp_path, url=f"http://127.0.0.1:{port}/login",
+                   endpoint=f"http://127.0.0.1:{port}/login",
+                   max_tries=5000, concurrency=8)
+        summary = asyncio.run(run_engine(cfg))
+        assert summary["attempted"] == 5000
+        found = _read_rows(tmp_path / "out" / "found_credentials.csv")
+        found_pairs = [(r["user"], r["password"]) for r in found]
+        assert len(found_pairs) >= 100, f"found only {len(found_pairs)}/120"
+        assert len(found_pairs) == len(set(found_pairs)), "duplicate rows in results"
+        # zero false positives: every found pair must be a fixture account
+        for pair in found_pairs:
+            assert pair in VALID_CREDENTIALS, f"false positive: {pair}"
+    finally:
+        httpd.shutdown()
+        httpd.server_close()

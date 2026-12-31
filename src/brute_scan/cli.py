@@ -22,7 +22,7 @@ from .engine import Config, run_engine
 ENV_PREFIX = "BRUTE_SCAN_"
 
 DEFAULTS: Dict[str, Any] = {
-    "url": "https://www.777jaya.app/m/home",
+    "url": "",
     "endpoint": "",
     "mode": "auto",
     "user_field": "",
@@ -205,7 +205,8 @@ def run(
 
     if not cfg["url"]:
         typer.secho(
-            "error: --url is required (or set BRUTE_SCAN_URL / url: in config.yaml)",
+            "error: --url is required (pass --url https://your-authorized-target/login "
+            "or set BRUTE_SCAN_URL / url: in config.yaml)",
             fg=typer.colors.RED, err=True)
         raise typer.Exit(code=2)
 

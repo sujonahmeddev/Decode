@@ -1,7 +1,6 @@
-"""Tests for lazy generators (memory + ordering + new pattern streams)."""
+"""Tests for the v2 lazy generators (priority order, dedupe, mutations)."""
 
 import itertools
-import itertools as it_mod
 import sys
 import tracemalloc
 from pathlib import Path
@@ -9,9 +8,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from brute_scan.generators import (  # noqa: E402
-    DEFAULT_PASSWORD_BASES, ROLE_NAMES, count_lines, iter_combos, iter_emails,
-    iter_generated_usernames, iter_lines, iter_names, iter_passwords,
-    iter_phones, iter_roles, iter_usernames, mutations, to_leet,
+    GAMING_PASSWORDS, PASSWORD_BASES, REGIONAL_PASSWORDS, ROLE_NAMES,
+    TOP_TIER_PASSWORDS, count_lines, iter_combos, iter_emails,
+    iter_gaming_handles, iter_generated_usernames, iter_lines, iter_names,
+    iter_passwords, iter_phones, iter_roles, iter_usernames, mutations,
+    to_leet,
 )
 
 
@@ -21,10 +22,11 @@ def test_iter_lines_skips_blanks_and_comments(tmp_path):
     assert list(iter_lines(p)) == ["alpha", "beta", "gamma"]
 
 
-def test_defaults_are_non_empty():
+def test_defaults_are_non_empty_and_role_list_matches_spec():
     assert len(ROLE_NAMES) >= 20
-    assert len(DEFAULT_PASSWORD_BASES) >= 20
-    assert "admin" in ROLE_NAMES
+    assert len(PASSWORD_BASES) >= 40
+    for role in ("admin", "user", "player", "agent", "member", "vip", "tester"):
+        assert role in ROLE_NAMES
 
 
 def test_combos_order_users_outer_passwords_inner(tmp_path):
@@ -32,7 +34,6 @@ def test_combos_order_users_outer_passwords_inner(tmp_path):
     p = tmp_path / "p.txt"
     u.write_text("u1\nu2\n", encoding="utf-8")
     p.write_text("p1\np2\np3\n", encoding="utf-8")
-    # wordlist files are used verbatim (no mutations applied to files)
     combos = list(iter_combos(u, p))
     assert combos == [("u1", "p1"), ("u1", "p2"), ("u1", "p3"),
                       ("u2", "p1"), ("u2", "p2"), ("u2", "p3")]
@@ -55,7 +56,7 @@ def test_combos_is_lazy_not_materialized(tmp_path):
     tracemalloc.stop()
 
     assert first == ("user0", "pass0")
-    assert count == 50_000  # 200 users x 250 passwords, verbatim
+    assert count == 50_000
     assert current < 2_000_000, f"memory grew to {current} bytes"
 
 
@@ -71,9 +72,8 @@ def test_islice_skips_prefix_for_resume(tmp_path):
     u.write_text("u1\nu2\n", encoding="utf-8")
     p.write_text("p1\np2\n", encoding="utf-8")
     full = list(iter_combos(u, p))
-    skip = 5
-    remaining = list(itertools.islice(iter_combos(u, p), skip, None))
-    assert remaining == full[skip:]
+    remaining = list(itertools.islice(iter_combos(u, p), 3, None))
+    assert remaining == full[3:]
 
 
 def test_one_million_combos_stream_without_blowing_memory(tmp_path):
@@ -95,11 +95,20 @@ def test_one_million_combos_stream_without_blowing_memory(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# New username streams (role / name / email / Bangladeshi phone)
+# Username streams (roles, gaming, names, emails, Bangladeshi phones)
 # ---------------------------------------------------------------------------
 def test_role_usernames():
     roles = list(iter_roles())
-    assert "admin" in roles and "operator" in roles and "support" in roles
+    assert roles[0] == "admin"
+    for role in ("user", "player", "agent", "member", "vip", "tester"):
+        assert role in roles
+
+
+def test_gaming_handles_count_up_from_zero():
+    handles = list(itertools.islice(iter_gaming_handles(), 12))
+    # number-major order: player0, user0, gamer0, player1, user1, gamer1, ...
+    assert handles[:6] == ["player0", "user0", "gamer0",
+                           "player1", "user1", "gamer1"]
 
 
 def test_name_patterns():
@@ -111,32 +120,36 @@ def test_name_patterns():
 
 def test_bangladeshi_phone_formats():
     phones = list(itertools.islice(iter_phones(), 60))
-    # 01XXXXXXXXX (11 digits starting 01)
+    # 11-digit local: 01XXXXXXXXX
     assert any(len(p) == 11 and p.startswith("01") and p.isdigit() for p in phones)
     # +8801XXXXXXXXX
     assert any(p.startswith("+8801") and p[1:].isdigit() for p in phones)
-    # 8801XXXXXXXXX without plus
-    assert any(p.startswith("8801") and p.isdigit() for p in phones)
+    # 8801XXXXXXXXX
+    assert any(p.startswith("8801") and p.isdigit() and not p.startswith("+") for p in phones)
 
 
 def test_email_patterns():
-    emails = list(itertools.islice(iter_emails(), 40))
-    assert any("@" in e and e.endswith("@gmail.com") for e in emails)
+    emails = list(itertools.islice(iter_emails(), 200))
+    assert any(e.endswith("@gmail.com") for e in emails)
+    assert any(e.endswith("@yahoo.com") for e in emails)
+    assert any(e.endswith("@outlook.com") for e in emails)
 
 
-def test_generated_usernames_combine_all_streams():
-    stream = iter_generated_usernames()
-    head = list(itertools.islice(stream, 5000))
-    assert "admin" in head
-    assert any("@" in u for u in head) or len(head) < 5000
+def test_generated_usernames_priority_order_and_zero_dupes():
+    """Roles → gaming → names → emails, with no duplicate ever emitted."""
+    stream = list(itertools.islice(iter_generated_usernames(), 20_000))
+    assert len(stream) == len(set(stream)), "username stream has duplicates"
+    assert stream[0] == "admin"
+    # gaming handles must appear before any email
+    gamer_idx = stream.index("gamer0")
+    assert gamer_idx == 40  # 38 roles, then player0, user0, gamer0
+    first_email = next(i for i, u in enumerate(stream) if "@" in u)
+    assert gamer_idx < first_email
 
 
 def test_generated_usernames_lazy_memory():
-    """Streaming 20k generated usernames stays flat (bounded dedupe)."""
     tracemalloc.start()
-    n = 0
-    for _ in itertools.islice(iter_generated_usernames(), 20_000):
-        n += 1
+    n = sum(1 for _ in itertools.islice(iter_generated_usernames(), 20_000))
     peak = tracemalloc.get_traced_memory()[1]
     tracemalloc.stop()
     assert n == 20_000
@@ -145,47 +158,65 @@ def test_generated_usernames_lazy_memory():
 
 def test_usernames_from_file_overrides_generator(tmp_path):
     u = tmp_path / "u.txt"
-    u.write_text("alice\nbob\n", encoding="utf-8")
+    u.write_text("alice\nbob\nalice\n", encoding="utf-8")
     assert list(iter_usernames(u)) == ["alice", "bob"]
 
 
 # ---------------------------------------------------------------------------
-# Password mutations
+# Password stream: priority tiers, dedupe, mutations
 # ---------------------------------------------------------------------------
+def test_top_tier_literals_come_first_in_frequency_order():
+    pw = list(itertools.islice(iter_passwords(), 30))
+    for expected in ("password", "123456", "password123", "admin123", "qwerty"):
+        assert expected in pw[:10], f"{expected!r} not in first 10: {pw[:10]}"
+    # gaming and regional literals follow the classics, still early
+    for expected in ("player123", "win123", "lucky123", "casino123",
+                     "bet123", "bonus123"):
+        assert expected in pw[:30], f"{expected!r} missing from tier 2"
+    pw80 = list(itertools.islice(iter_passwords(), 80))
+    for expected in ("bangla", "dhaka", "bd123", "cricket123"):
+        assert expected in pw80, f"{expected!r} missing from regional tier"
+
+
+def test_password_stream_has_zero_duplicates():
+    pw = list(itertools.islice(iter_passwords(), 5000))
+    assert len(pw) == len(set(pw)), "password stream contains duplicates"
+
+
 def test_password_mutations_cover_required_shapes():
     m = list(mutations("password"))
     assert "password" in m              # identity
-    assert "Password" in m              # capitalized
+    assert "Password" in m              # capitalize
     assert "PASSWORD" in m              # upper
     assert "password!" in m             # ! suffix
     assert "password123" in m           # 123 suffix
     assert "password2024" in m          # year suffix
     assert "password2025" in m
     assert "password2026" in m
-    assert "p@$$w0rd" in m              # leetspeak (lowercase mapped)
-    assert "passwordpassword" in m      # doubling
-    assert "password2026!" in m         # year + !
+    assert "password2026!" in m         # Word+Year+!
+    assert "p@55w0rd" in m              # leetspeak o→0 i→1 e→3 s→5
+    assert "passwordpassword" in m      # Word+Word doubling
 
 
 def test_leetspeak_map():
-    assert to_leet("password") == "p@$$w0rd"
+    # spec: o→0, i→1, e→3, s→5 (plus a→@ for the classic p@ssw0rd shape)
+    assert to_leet("password") == "p@55w0rd"
     assert to_leet("admin") == "@dm1n"
-    assert to_leet("secret") == "$3cr3t"
-
-
-def test_passwords_stream_is_lazy():
-    it = iter_passwords()
-    first = next(it)
-    assert isinstance(first, str) and first
-    # Can pull many without materializing everything
-    many = list(itertools.islice(it, 500))
-    assert len(many) == 500
+    assert to_leet("secret") == "53cr3t"
 
 
 def test_password_file_overrides_generator_verbatim(tmp_path):
     """External wordlist overrides the generator and is used as-is."""
     p = tmp_path / "p.txt"
-    p.write_text("hunter\n# comment\nalpha123\n", encoding="utf-8")
+    p.write_text("hunter\n# comment\nalpha123\nhunter\n", encoding="utf-8")
     out = list(iter_passwords(p))
     assert out == ["hunter", "alpha123"]
     assert "password" not in out
+
+
+def test_priority_order_constants():
+    assert TOP_TIER_PASSWORDS[:5] == ("password", "123456", "password123",
+                                      "admin123", "qwerty")
+    assert GAMING_PASSWORDS[:6] == ("player123", "win123", "lucky123",
+                                    "casino123", "bet123", "bonus123")
+    assert REGIONAL_PASSWORDS[:4] == ("bangla", "dhaka", "bd123", "cricket123")
