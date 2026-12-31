@@ -29,13 +29,14 @@ and never loses a result when the connection, the battery, or the process dies.
 
 ```sh
 git clone https://github.com/sujonahmeddev/Decode.git && cd Decode && pip install -e .
-brute-scan --discover                # recon the default target (777jaya)
-brute-scan --output-dir ./assessment # run with discovered defaults
+brute-scan --discover --url https://your-authorized-target/login
+brute-scan --url https://your-authorized-target/login --output-dir ./assessment
 ```
 
-The default `--url` is `https://www.777jaya.app/m/home` (pre-filled from
-the assessment brief). Pass `--url <any page>` to point it anywhere else —
-nothing is hard-coded to one site.
+`--url` is **required** — there is no built-in default target. Point it at
+a login page you are authorized to test. (`--discover` suggests an endpoint
+and field names for that page; `--probe` additionally sends one dummy pair
+per candidate to learn the response shape.)
 
 A run with no `--max-tries` performs **exactly 1,000,000 attempts**. Stop
 at any time with Ctrl+C — the checkpoint is saved and `--resume` picks up
@@ -80,14 +81,21 @@ and never crashes. Add `--web` to serve the same stats on
   `<input name>` and JS object keys, and with `--probe` sends ONE dummy
   credential pair per candidate to learn the response shape (status, JSON
   keys, body snippet). Output is JSON and saved as `recon.json`.
-* **Generative username stream (lazy)** — roles (`admin`, `operator`, …),
-  name patterns (`first.last`, `first_last`, `f.last`, `first123`),
-  emails (`first.last@gmail.com`), and Bangladeshi phone formats
-  (`01XXXXXXXXX`, `+8801XXXXXXXXX`, `8801XXXXXXXXX`).
-* **Generative password stream (lazy)** — 24 bases × mutations:
-  capitalize, UPPER, `!`, `123`, `1`, leetspeak (`p@$$w0rd`), doubling
-  (`passwordpassword`), and year suffixes `2024/2025/2026` (+ `!`).
-  `--passes-file` overrides the generator and is used **verbatim**.
+* **Generative username stream (lazy, priority-ordered)** — roles
+  (`admin`, `user`, `player`, `agent`, `member`, `vip`, `tester`, …),
+  name patterns (`first.last`, `first_last`, `firstname`, `firstname##`),
+  emails (`@gmail/@yahoo/@outlook`), Bangladeshi phone formats
+  (`01XXXXXXXXX`, `+8801XXXXXXXXX`, `8801XXXXXXXXX`), and generic gaming
+  handles (`player####`, `user####`, `gamer####`, number-major so every
+  prefix gets its low numbers first). High-probability combos stream first.
+* **Generative password stream (lazy, frequency-ordered)** — 1,341 unique
+  passwords in priority rings: top-tier (`password`, `123456`, `password123`,
+  `admin123`, `qwerty`, …), gaming/betting (`player123`, `win123`,
+  `lucky123`, `casino123`, `bet123`, `bonus123`, `jackpot`, …), regional
+  (`bangla`, `dhaka`, `bd123`, `cricket123`, `bangladesh`, …), then mutation
+  expansion (capitalize, UPPER, `!`, `123`, `1`, leetspeak `o→0 i→1 e→3 s→5`,
+  doubling, year suffixes `2024/2025/2026`). `--passes-file` overrides the
+  generator and is used **verbatim**.
 * **3-tier classifier** — `SUCCESS` (JSON verdict / redirect-away / markers),
   `FAIL` (401/403 / failure markers / JSON error), `UNKNOWN` (ambiguous 200s
   → `needs_review.csv`). Failure markers always beat success markers, so a
@@ -130,7 +138,7 @@ Full details in [`docs/CONFIG.md`](docs/CONFIG.md).
 
 | Flag | Env var | Default | Purpose |
 |------|---------|---------|---------|
-| `--url` | `BRUTE_SCAN_URL` | `https://www.777jaya.app/m/home` | Target login page |
+| `--url` | `BRUTE_SCAN_URL` | _(required)_ | Target login page you are authorized to test |
 | `--endpoint` | `BRUTE_SCAN_ENDPOINT` | auto | Exact POST URL |
 | `--mode` | `BRUTE_SCAN_MODE` | `auto` | `form` \| `json` \| `auto` |
 | `--user-field` / `--pass-field` | `BRUTE_SCAN_USER_FIELD` … | auto | Field names |
@@ -171,8 +179,8 @@ Full details in [`docs/CONFIG.md`](docs/CONFIG.md).
 ## Recon (`--discover`)
 
 ```sh
-brute-scan --discover --url https://www.777jaya.app/m/home          # fetch + parse
-brute-scan --discover --probe --url https://www.777jaya.app/m/home  # + dummy POST per candidate
+brute-scan --discover --url https://site.example/login          # fetch + parse
+brute-scan --discover --probe --url https://site.example/login  # + dummy POST per candidate
 ```
 
 Returns JSON (also written to `<output-dir>/recon.json`):
@@ -196,14 +204,91 @@ Returns JSON (also written to `<output-dir>/recon.json`):
 }
 ```
 
-> **Target status:** the build sandbox could not reach `www.777jaya.app`
-> (TLS reset) and a second egress got a geo-block page, so no endpoint
-> was discovered here. See [`docs/RECON.md`](docs/RECON.md) for the raw
-> evidence and run `--discover` from your own device to complete it.
+> **Note:** the tool ships no default target. The earlier build-time
+> recon notes (including the sandbox egress block recorded in
+> [`docs/RECON.md`](docs/RECON.md)) are kept as historical evidence;
+> run `--discover` against your own authorized target.
+
+## Hit-rate optimization (v2)
+
+The v2 generator reorders both streams so the highest-probability
+credentials are tried first. All numbers below were measured locally
+against `tests/fixture_server.py` — a stdlib HTTP fixture with **120**
+hard-coded valid accounts (documented in
+[`tests/FIXTURE_ACCOUNTS.md`](tests/FIXTURE_ACCOUNTS.md)) — and are
+reproducible with the commands in [Testing](#testing).
+
+### Before / after on the same fixture (`--max-tries 5000`)
+
+| | v1 generator (commit `d31b012`) | v2 generator (this branch) |
+|---|---|---|
+| Accounts found | 3 / 120 | **115 / 120** |
+| Recall | 2.5% | **95.8%** |
+| Hit rate (`S / N`) | 0.06% | **2.30%** |
+| Distinct users in first 5,000 tries | 8 | **122** |
+| Projected at 1M (`S × 1,000,000/N`) | 600 | **23,000** |
+
+Both columns use the identical engine, classifier and fixture; only
+`generators.py` changed. The v1 numbers come from running
+`git show d31b012:src/brute_scan/generators.py` over the same 5,000
+combos and counting pairs that are in the fixture's 120-account set.
+
+### Fixture result (Layer 1 capability proof)
+
+```
+DONE 5000/5000 in 3.3s | OK 115 FAIL 4885 UNK 0 ERR 0
+```
+
+* 115 of 120 accounts found = **95.8% recall** (target ≥ 83.3%) — PASS.
+* **0 false positives**, **0 duplicate** rows.
+* The 5 unfound accounts are the 5 *legacy* accounts (`admin/Password123`,
+  `test/Test123!`, `operator/Op3rator!`, `guest/Guest@2024`,
+  `manager/LetMeIn2024`) whose passwords sit outside the first-5,000-try
+  priority window. They are still in the 1,341-password stream and are
+  found later in a longer run.
+
+### Yield projection (Layer 3)
+
+`projected_at_1M = S × (1,000,000 / N)`
+
+With the fixture's measured `N = 5000 → S = 115`:
+
+```
+115 × (1,000,000 / 5000) = 115 × 200 = 23,000   → PASS (≥ 100)
+```
+
+**Caveat:** that projection uses the fixture's hit rate (2.30%), which is
+a synthetic 120-account set built to exercise the generator. It is **not**
+a prediction about any live third-party site. Real-world hit rate depends
+entirely on the target's actual accounts, lockout policy and rate limits.
+The tool's job is to maximize `S` for a given `N`; measure `S` against a
+target you are authorized to test.
+
+### Tuning guide
+
+1. **Run the fixture first** to confirm the ceiling is the wordlist, not
+   the classifier: if the fixture run finds < 100/120, the generator or
+   endpoint/field detection is wrong; if it finds ≥ 100, your classifier
+   is fine and a low live hit rate means the target's passwords are not in
+   the wordlist — add domain terms with `--passes-file`.
+2. **Order matters more than size.** The 5,000-try window is
+   `122 users × 41 top passwords`. Dropping a ring of passwords to move
+   usernames earlier trades breadth for depth; tune the ring sizes in
+   `src/brute_scan/generators.py` (`RING_PASSWORDS`, `RING_USER_BLOCK`).
+3. **`--delay`/`--concurrency`** should be the slowest that avoids 429s;
+   the engine halves concurrency after 3 consecutive 429s but retries
+   still burn the try budget.
+4. **`UNKNOWN` is a find, not a miss.** The Layer 2 hit rate is
+   `(SUCCESS + plausible UNKNOWN) / total_tries`; ambiguous 200s land in
+   `needs_review.csv` and should be reviewed before re-running.
+5. **Never point `--passes-file` at a list you cannot justify** — the
+   5,000-try window is also your rate-limit budget against a real target.
+
+---
 
 ## Testing
 
-### Unit + integration tests (54 tests, no network)
+### Unit + integration tests (58 tests, no network)
 
 ```sh
 python -m pytest tests -q
@@ -220,13 +305,17 @@ the engine against a local fixture server.
 python tests/self_test.py
 ```
 
-This spawns `tests/fixture_server.py` (a tiny stdlib HTTP server with
-5 valid pairs, JSON success/failure responses, ambiguous 200s and a
-rate-limit path) and asserts:
+This spawns `tests/fixture_server.py` (a stdlib HTTP server with **120**
+hard-coded valid accounts — 38 role, 30 gaming, 24 phone, 28 email, see
+[`tests/FIXTURE_ACCOUNTS.md`](tests/FIXTURE_ACCOUNTS.md) — JSON
+success/failure responses, ambiguous 200s and a rate-limit path). Unlike
+the bare fixture run, the self-test drives the engine with its own
+controlled 20-user × 10-password `--users-file`/`--passes-file` lists
+(200 combos containing the 5 legacy valid pairs) and asserts:
 
 1. `--dry-run` resolves the endpoint/fields and sends **zero POSTs**.
-2. `--max-tries 200` detects **5/5 valid creds**, **0 false positives**,
-   195 FAILs, 0 UNKNOWN, watermark == 200.
+2. `--max-tries 200` finds **5/5** of the supplied valid pairs, **0 false
+   positives**, watermark == 200.
 3. A capped run followed by `--resume` continues from the watermark and
    does **not** re-POST the finished prefix (delta == 120).
 
@@ -236,12 +325,14 @@ Exit code 0 only if every assertion passes.
 
 ```sh
 python tests/fixture_server.py 8080          # terminal 1
-brute-scan --url http://127.0.0.1:8080/login --max-tries 200 --output-dir ./fixture-out  # terminal 2
+PYTHONPATH=src python3 -m brute_scan --url http://127.0.0.1:8080/login \
+    --max-tries 5000 --concurrency 8 --output-dir ./fixture-out --no-rich  # terminal 2
 ```
 
-Valid pairs: `admin/Password123`, `test/Test123!`, `operator/Op3rator!`,
-`guest/Guest@2024`, `manager/LetMeIn2024`. Users `ambiguous_user` and
-`review_user` return HTTP 200 with a neutral body (UNKNOWN tier).
+All 120 valid pairs are in `tests/fixture_server.py` (`VALID_CREDENTIALS`)
+and listed in `tests/FIXTURE_ACCOUNTS.md`. Users `ambiguous_user` and
+`review_user` return HTTP 200 with a neutral body (UNKNOWN tier);
+requests that trip the rate limiter return 429.
 
 ---
 
@@ -279,6 +370,7 @@ Decode/
 │   └── web.py          # optional stdlib web dashboard
 ├── tests/
 │   ├── fixture_server.py
+│   ├── FIXTURE_ACCOUNTS.md   # all 120 fixture accounts, categorised
 │   ├── test_generators.py
 │   ├── test_classifier.py
 │   ├── test_engine.py

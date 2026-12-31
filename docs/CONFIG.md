@@ -22,7 +22,7 @@ underscores, prefixed with `BRUTE_SCAN_`:
 
 | Flag | Default | Type | Meaning |
 |------|---------|------|---------|
-| `--url` | `https://www.777jaya.app/m/home` | str | Target login page URL. Pre-filled with the assessment target; override for any other site. |
+| `--url` | _(required)_ | str | Target login page URL. No built-in default — pass a page you are authorized to test (or set `BRUTE_SCAN_URL` / `url:` in `config.yaml`). |
 | `--endpoint` | auto | str | Exact POST URL. Auto-discovered from the page's `<form action>` or JS `fetch()` calls when omitted. |
 | `--mode` | `auto` | `form`\|`json`\|`auto` | Payload encoding. `auto` picks `json` when the page's JS mentions `JSON.stringify`/`application/json`, else `form`. |
 | `--user-field` | auto | str | Username field name (e.g. `username`, `login_id`, `email`). |
