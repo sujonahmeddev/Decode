@@ -83,7 +83,7 @@ PowerShell:
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 git clone https://github.com/sujonahmeddev/Decode.git
-cd Decode\brute-scan
+cd Decode
 pip install -e .
 brute-scan --version
 ```
@@ -93,7 +93,7 @@ CMD:
 py -3.11 -m venv .venv
 .venv\Scripts\activate.bat
 git clone https://github.com/sujonahmeddev/Decode.git
-cd Decode\brute-scan
+cd Decode
 pip install -e .
 brute-scan --version
 ```
