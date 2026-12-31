@@ -59,6 +59,11 @@ def make_handler(state: Optional[Dict[str, int]] = None):
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "FixtureLogin/1.0"
+        protocol_version = "HTTP/1.1"   # keep-alive: matches a real server
+        # Headers and body are written as two small TCP segments. Without
+        # TCP_NODELAY, Nagle + delayed-ACK stalls every keep-alive request
+        # by ~5ms, throttling clients to ~180 req/s (a harness artifact).
+        disable_nagle_algorithm = True
 
         def log_message(self, *args):  # silence test noise
             return
