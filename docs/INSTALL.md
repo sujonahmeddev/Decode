@@ -14,7 +14,7 @@ Pick the section for your platform.
 pkg update && pkg upgrade -y
 pkg install -y python git
 git clone https://github.com/sujonahmeddev/Decode.git
-cd Decode/brute-scan
+cd Decode
 pip install -e .
 brute-scan --version
 ```
@@ -37,7 +37,7 @@ Debian/Ubuntu:
 ```sh
 sudo apt update && sudo apt install -y python3 python3-pip python3-venv git
 git clone https://github.com/sujonahmeddev/Decode.git
-cd Decode/brute-scan
+cd Decode
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e .
 brute-scan --version
@@ -47,7 +47,7 @@ Alpine:
 ```sh
 sudo apk add python3 py3-pip git gcc musl-dev libffi-dev
 git clone https://github.com/sujonahmeddev/Decode.git
-cd Decode/brute-scan
+cd Decode
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e .
 ```
@@ -65,7 +65,7 @@ brute-scan --url https://target.example/login --max-tries 1000000 --resume
 ```sh
 brew install python@3.12 git        # or use the python.org installer
 git clone https://github.com/sujonahmeddev/Decode.git
-cd Decode/brute-scan
+cd Decode
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e .
 brute-scan --version
@@ -112,7 +112,7 @@ Windows notes:
 
 ```sh
 brute-scan --version
-python -m pytest tests -q          # 35 unit/integration tests
+python -m pytest tests -q          # 54 unit/integration tests
 python tests/self_test.py          # full end-to-end protocol vs fixture
 ```
 
